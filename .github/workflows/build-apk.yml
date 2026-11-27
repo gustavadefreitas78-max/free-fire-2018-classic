@@ -1,30 +1,15 @@
-name: Compilar APK Free Fire 2018
+name: Gerar Licenca Unity
 
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+sobre:
+  despacho de fluxo de trabalho:
 
-jobs:
-  build:
-    name: Compilar para Android (APK)
+empregos:
+  obter-licença:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout do código
-        uses: actions/checkout@v4
-
-      - name: Gerar Projeto e APK
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-        with:
-          unityVersion: 2022.3.20f1
-          targetPlatform: Android
-          androidExportType: androidPackage
-
-      - name: Fazer Upload do APK Final
-        uses: actions/upload-artifact@v4
-        with:
-          name: FreeFire2018-Classic-APK
-          path: build/Android/*.apk
+    passos:
+      - name: Ativar e pegar licença
+        usa: game-ci/unity-request-activation-file@v2
+        ambiente:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          SENHA_UNITY: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_VERSION: 2022.3.20f1
