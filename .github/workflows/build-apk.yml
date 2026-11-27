@@ -14,15 +14,22 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@v4
 
+      # Passo 1: Ativação correta usando sua conta da Unity
+      - name: Solicitar Ativação da Licença
+        uses: game-ci/unity-request-activation-file@v2
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+
+      # Passo 2: Construir o jogo (agora com a licença resolvida)
       - name: Gerar Projeto e APK
         uses: game-ci/unity-builder@v4
         with:
           unityVersion: 2022.3.20f1
           targetPlatform: Android
           androidExportType: androidPackage
-          unityEmail: ${{ secrets.UNITY_EMAIL }}
-          unityPassword: ${{ secrets.UNITY_PASSWORD }}
 
+      # Passo 3: Salvar o APK gerado
       - name: Fazer Upload do APK Final
         uses: actions/upload-artifact@v4
         with:
