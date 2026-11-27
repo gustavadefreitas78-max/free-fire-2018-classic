@@ -14,7 +14,7 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@v3
 
-      - name: Gerar Projeto e APK (Ativação Automática)
+      - name: Gerar Projeto e APK
         uses: game-ci/unity-builder@v3
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -24,7 +24,7 @@ jobs:
           allowDirty: true
 
       - name: Fazer Upload do APK Final
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: FreeFire2018-Classic-APK
           path: build/Android/*.apk
