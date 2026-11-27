@@ -16,13 +16,12 @@ jobs:
 
       - name: Gerar Projeto e APK
         uses: game-ci/unity-builder@v4
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           unityVersion: 2022.3.20f1
           targetPlatform: Android
           androidExportType: androidPackage
+          unityEmail: ${{ secrets.UNITY_EMAIL }}
+          unityPassword: ${{ secrets.UNITY_PASSWORD }}
 
       - name: Fazer Upload do APK Final
         uses: actions/upload-artifact@v4
