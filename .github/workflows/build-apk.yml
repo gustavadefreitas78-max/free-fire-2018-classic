@@ -13,20 +13,18 @@ jobs:
     steps:
       - name: Checkout do código
         uses: actions/checkout@v3
-        with:
-          lfs: true
 
-      - name: Cache da biblioteca Unity
-        uses: actions/cache@v3
-        with:
-          path: Library
-          key: Library-Android-${{ hashFiles('Assets/**') }}
-          restore-keys: |
-            Library-Android-
-
-      - name: Gerar Projeto Unity e APK
+      - name: Gerar Projeto e APK (Ativação Automática)
         uses: game-ci/unity-builder@v3
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: 
-          
+        with:
+          targetPlatform: Android
+          androidExportType: APK
+          allowDirty: true
+
+      - name: Fazer Upload do APK Final
+        uses: actions/upload-artifact@v3
+        with:
+          name: FreeFire2018-Classic-APK
+          path: build/Android/*.apk
