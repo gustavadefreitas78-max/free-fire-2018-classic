@@ -1,0 +1,7 @@
+<!-- arquivo: capacitor.config.json -->
+{
+  "appId": "com.marketcatcher.game",
+  "appName": "Super Market Catcher",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
