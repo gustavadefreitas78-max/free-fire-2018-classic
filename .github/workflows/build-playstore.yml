@@ -46,7 +46,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Gerar Chave de Assinatura (Keystore) na Pasta Correta
+      - name: Gerar Chave de Assinatura (Keystore)
         run: |
           cd android/app
           keytool -genkeypair -v \
@@ -62,12 +62,13 @@ jobs:
       - name: Compilar AAB (Google Play) e APK de Release
         run: |
           cd android
+          KEY_PATH=$(pwd)/app/playstore.keystore
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease \
-            -Pandroid.injected.signing.store.file=app/playstore.keystore \
-            -Pandroid.injected.signing.store.password=MarketCatcher2024! \
-            -Pandroid.injected.signing.key.alias=marketcatcher \
-            -Pandroid.injected.signing.key.password=MarketCatcher2024!
+            -Pandroid.injected.signing.store.file=$KEY_PATH \
+            -Pandroid.injected.signing.store.password="MarketCatcher2024!" \
+            -Pandroid.injected.signing.key.alias="marketcatcher" \
+            -Pandroid.injected.signing.key.password="MarketCatcher2024!"
 
       - name: Salvar Pacote AAB da Play Store
         uses: actions/upload-artifact@v4
