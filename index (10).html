@@ -1,0 +1,645 @@
+<!-- arquivo: index.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Super Market Catcher - Tycoon</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body {
+            margin: 0; padding: 0; background: #0b0b10; overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: white;
+            touch-action: none;
+        }
+
+        /* LOBBY / UI COMPACTA E CENTRALIZADA */
+        #lobby {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 15px; gap: 12px; z-index: 50;
+        }
+        .top-header-bar {
+            width: 100%; max-width: 360px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .header-box { text-align: center; }
+        .title { font-size: 24px; font-weight: 900; background: linear-gradient(180deg, #facc15, #ca8a04); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 4px 15px rgba(234,179,8,0.3); }
+        .subtitle { font-size: 11px; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(250, 204, 21, 0.2);
+            padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.05); display: flex; align-items: center; gap: 6px;
+        }
+        .header-btns { display: flex; gap: 6px; }
+        .icon-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706); border: 1px solid #fbbf24;
+            padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 13px; color: white;
+            cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: 0 4px 12px rgba(245,158,11,0.3);
+        }
+        .icon-btn:active { transform: scale(0.95); }
+
+        .shop-container { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 6px; }
+        .shop-title { font-size: 12px; color: #facc15; font-weight: bold; display: flex; align-items: center; gap: 5px; margin-bottom: 2px; }
+        .shop-row {
+            background: rgba(15, 23, 42, 0.6); display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .shop-info { font-size: 12px; color: #e2e8f0; line-height: 1.2; }
+        .shop-info small { color: #64748b; font-size: 10px; }
+        .btn-buy {
+            background: linear-gradient(180deg, #10b981, #059669); border: 1px solid #34d399; color: white; padding: 5px 12px;
+            border-radius: 6px; font-weight: bold; font-size: 11px; cursor: pointer; box-shadow: 0 2px 6px rgba(16,185,129,0.3);
+        }
+        .btn-buy:active { transform: scale(0.95); }
+        .btn-ad {
+            background: linear-gradient(180deg, #3b82f6, #1d4ed8); border: 1px solid #60a5fa; color: white; padding: 5px 12px;
+            border-radius: 6px; font-weight: bold; font-size: 11px; cursor: pointer; box-shadow: 0 2px 6px rgba(59,130,246,0.3);
+        }
+
+        .btn-main {
+            width: 100%; max-width: 360px; height: 48px;
+            background: linear-gradient(180deg, #facc15, #ca8a04);
+            border: 2px solid #fef08a; color: #422006; font-size: 17px; font-weight: 900;
+            border-radius: 14px; cursor: pointer; box-shadow: 0 4px 15px rgba(250,204,21,0.4);
+            text-transform: uppercase; letter-spacing: 1px; margin-top: 5px;
+        }
+        .btn-main:active { transform: scale(0.97); }
+
+        /* MODAIS ESTILIZADOS */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(11, 11, 16, 0.85); backdrop-filter: blur(8px);
+            z-index: 200; justify-content: center; align-items: center;
+        }
+        .modal-card {
+            width: 90%; max-width: 360px; background: linear-gradient(180deg, #1e1b4b, #0f172a);
+            border: 2px solid rgba(250, 204, 21, 0.4); border-radius: 20px; padding: 25px;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8); animation: popIn 0.3s ease-out;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .rank-list { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; max-height: 200px; overflow-y: auto; }
+        .rank-row { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; font-size: 14px; }
+
+        /* HUD IN-GAME */
+        #game-hud {
+            display: none; position: fixed; top: 15px; left: 15px; right: 15px;
+            justify-content: space-between; align-items: center; font-size: 16px; font-weight: bold; z-index: 10;
+            pointer-events: none;
+        }
+        .hud-badge {
+            background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.15);
+            padding: 8px 16px; border-radius: 20px; backdrop-filter: blur(5px);
+            display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        canvas { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0f172a; z-index: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- LOBBY -->
+    <div id="lobby">
+        <div class="top-header-bar">
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <div class="stats-card">🪙 <span id="coin-display">0</span></div>
+                <button class="icon-btn" onclick="openDailyModal()" title="Recompensa Diária">🎁</button>
+            </div>
+            <div class="header-btns">
+                <button class="icon-btn" onclick="openRankModal()">🏆 Ranking</button>
+                <button class="icon-btn" onclick="openVIPModal()" id="vip-btn">👑 VIP</button>
+            </div>
+        </div>
+
+        <div class="header-box">
+            <div class="title">MARKET CATCHER</div>
+            <div class="subtitle">Desvie das Bombas & Encha o Carrinho</div>
+        </div>
+
+        <div class="shop-container">
+            <div class="shop-title">🛒 Melhorias do Carrinho</div>
+            <div class="shop-row">
+                <div class="shop-info">Velocidade Base<br><small>Nv. <span id="lvl-speed">1</span></small></div>
+                <button class="btn-buy" onclick="buyUpgrade('speed')"><span id="cost-speed">25</span> 🪙</button>
+            </div>
+            <div class="shop-row">
+                <div class="shop-info">Vidas Extras<br><small>Nv. <span id="lvl-life">1</span></small></div>
+                <button class="btn-buy" onclick="buyUpgrade('life')"><span id="cost-life">50</span> 🪙</button>
+            </div>
+            <div class="shop-row">
+                <div class="shop-info">Tempo Extra (+5s)<br><small>Nv. <span id="lvl-time">1</span></small></div>
+                <button class="btn-buy" onclick="buyUpgrade('time')"><span id="cost-time">40</span> 🪙</button>
+            </div>
+            <div class="shop-row" style="border-color: rgba(59,130,246,0.3); background: rgba(30,58,138,0.2);">
+                <div class="shop-info">Moedas Grátis<br><small>Assistir Vídeo</small></div>
+                <button class="btn-ad" onclick="watchRewardedAd()">+50 🪙</button>
+            </div>
+        </div>
+
+        <button class="btn-main" onclick="startGame()">Iniciar Partida</button>
+    </div>
+
+    <!-- MODAL VIP -->
+    <div id="vip-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div style="font-size: 32px; margin-bottom: 5px;">👑</div>
+            <div style="font-size: 22px; font-weight: 900; color: #facc15; margin-bottom: 5px;">PASSE VIP MENSAL</div>
+            <div style="font-size: 13px; color: #94a3b8; margin-bottom: 20px;">Remova todos os anúncios permanentemente e apoie o desenvolvedor!</div>
+            
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 15px; width: 100%; margin-bottom: 20px;">
+                <div style="font-size: 14px; margin-bottom: 5px;">✨ Experiência 100% Sem Anúncios</div>
+                <div style="font-size: 14px; color: #34d399; font-weight: bold;">Por apenas R$ 3,90 / mês</div>
+            </div>
+
+            <button class="btn-main" style="margin-bottom: 10px;" onclick="buyVIP()">Assinar VIP</button>
+            <button style="background:none; border:none; color:#94a3b8; font-size:13px; cursor:pointer;" onclick="closeModal('vip-modal')">Voltar</button>
+        </div>
+    </div>
+
+    <!-- MODAL RANKING -->
+    <div id="rank-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div style="font-size: 28px; margin-bottom: 5px;">🏆</div>
+            <div style="font-size: 20px; font-weight: 900; color: #facc15; margin-bottom: 15px;">MELHORES JOGADORES</div>
+            
+            <div class="rank-list" id="rank-content"></div>
+
+            <button class="btn-main" style="height: 44px; font-size: 15px;" onclick="closeModal('rank-modal')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- MODAL RECOMPENSA DIÁRIA (RETENÇÃO) -->
+    <div id="daily-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div style="font-size: 32px; margin-bottom: 5px;">🎁</div>
+            <div style="font-size: 20px; font-weight: 900; color: #facc15; margin-bottom: 5px;">BÔNUS DIÁRIO</div>
+            <div style="font-size: 13px; color: #94a3b8; margin-bottom: 20px;">Volte todos os dias para resgatar moedas grátis e evoluir seu carrinho mais rápido!</div>
+            
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 15px; width: 100%; margin-bottom: 20px; font-size: 15px;">
+                Recompensa de Hoje: <b style="color:#facc15;">+100 🪙</b>
+            </div>
+
+            <button class="btn-main" style="margin-bottom: 10px;" id="claim-daily-btn" onclick="claimDailyReward()">Resgatar Bônus</button>
+            <button style="background:none; border:none; color:#94a3b8; font-size:13px; cursor:pointer;" onclick="closeModal('daily-modal')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- TELA DE FIM DE JOGO -->
+    <div id="game-over-screen" class="modal-overlay">
+        <div class="modal-card">
+            <div style="font-size: 24px; font-weight: 900; color: #facc15; margin-bottom: 5px; text-transform: uppercase;" id="go-title">Fim de Jogo</div>
+            <div style="font-size: 13px; color: #94a3b8; margin-bottom: 15px;" id="go-subtitle">Você foi atingido por uma bomba!</div>
+            
+            <div style="width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; justify-content: space-between; font-size: 14px;"><span>Moedas Coletadas:</span> <b style="color:#facc15;" id="go-score">0 🪙</b></div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px;"><span>Total na Carteira:</span> <b style="color:#34d399;" id="go-total">0 🪙</b></div>
+            </div>
+
+            <button class="btn-main" style="background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: white; margin-bottom: 8px; font-size: 15px; height: 44px;" onclick="reviveWithAd()">📺 Reviver (+1 Vida / +15s)</button>
+            <button class="btn-main" style="height: 44px; font-size: 15px;" onclick="returnToLobby()">Encerrar Partida</button>
+        </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="game-hud">
+        <div class="hud-badge">⏱️ <span id="timer">45</span>s</div>
+        <div class="hud-badge">🪙 <span id="score">0</span></div>
+        <div class="hud-badge">❤️ <span id="lives">3</span></div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                let now = audioCtx.currentTime;
+
+                if (type === 'coin') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, now);
+                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'diamond') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(1046.5, now);
+                    osc.frequency.setValueAtTime(1318.5, now + 0.08);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'bomb') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.linearRampToValueAtTime(40, now + 0.3);
+                    gain.gain.setValueAtTime(0.4, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                }
+            } catch(e) { console.log(e); }
+        }
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let coins = parseInt(localStorage.getItem('mc_coins')) || 0;
+        let bestScore = parseInt(localStorage.getItem('mc_best')) || 0;
+        let speedLvl = parseInt(localStorage.getItem('mc_speed')) || 1;
+        let lifeLvl = parseInt(localStorage.getItem('mc_life')) || 1;
+        let timeLvl = parseInt(localStorage.getItem('mc_time')) || 1;
+        let isVip = localStorage.getItem('mc_vip') === 'true';
+
+        updateLobbyUI();
+
+        function updateLobbyUI() {
+            document.getElementById('coin-display').innerText = coins;
+            document.getElementById('lvl-speed').innerText = speedLvl;
+            document.getElementById('cost-speed').innerText = speedLvl * 25;
+            document.getElementById('lvl-life').innerText = lifeLvl;
+            document.getElementById('cost-life').innerText = lifeLvl * 50;
+            document.getElementById('lvl-time').innerText = timeLvl;
+            document.getElementById('cost-time').innerText = timeLvl * 40;
+
+            if (isVip) {
+                document.getElementById('vip-btn').innerText = '👑 VIP Ativo';
+            }
+        }
+
+        function openVIPModal() { playSound('click'); document.getElementById('vip-modal').style.display = 'flex'; }
+        
+        function openRankModal() {
+            playSound('click');
+            let listEl = document.getElementById('rank-content');
+            let scores = [
+                { name: 'MarketKing 👑', score: Math.max(142, bestScore + 40) },
+                { name: 'AnaPro ⚡', score: Math.max(115, bestScore + 20) },
+                { name: 'CarlosBR 🛒', score: Math.max(98, bestScore + 5) },
+                { name: 'Você (Você mesmo)', score: bestScore },
+                { name: 'SpeedyGamer 🚀', score: 75 }
+            ];
+            scores.sort((a, b) => b.score - a.score);
+
+            listEl.innerHTML = '';
+            scores.forEach((item, index) => {
+                let medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+                listEl.innerHTML += `
+                    <div class="rank-row">
+                        <span>${medals[index]} ${item.name}</span>
+                        <b style="color:#facc15;">${item.score} 🪙</b>
+                    </div>
+                `;
+            });
+            document.getElementById('rank-modal').style.display = 'flex';
+        }
+
+        function openDailyModal() {
+            playSound('click');
+            let lastClaim = localStorage.getItem('mc_last_claim');
+            let today = new Date().toDateString();
+            let btn = document.getElementById('claim-daily-btn');
+
+            if (lastClaim === today) {
+                btn.innerText = 'Já Resgatado Hoje ✅';
+                btn.style.opacity = '0.6';
+                btn.style.pointerEvents = 'none';
+            } else {
+                btn.innerText = 'Resgatar Bônus (+100 🪙)';
+                btn.style.opacity = '1';
+                btn.style.pointerEvents = 'auto';
+            }
+            document.getElementById('daily-modal').style.display = 'flex';
+        }
+
+        function claimDailyReward() {
+            playSound('coin');
+            let today = new Date().toDateString();
+            coins += 100;
+            localStorage.setItem('mc_coins', coins);
+            localStorage.setItem('mc_last_claim', today);
+            updateLobbyUI();
+            alert('🎁 Bônus diário resgatado com sucesso! +100 Moedas');
+            closeModal('daily-modal');
+        }
+
+        function closeModal(id) { playSound('click'); document.getElementById(id).style.display = 'none'; }
+
+        function buyVIP() {
+            playSound('click');
+            isVip = true;
+            localStorage.setItem('mc_vip', 'true');
+            alert('🎉 Parabéns! Você agora é um Membro VIP (Sem Anúncios).');
+            closeModal('vip-modal');
+            updateLobbyUI();
+        }
+
+        function watchRewardedAd() {
+            playSound('click');
+            alert('📺 Simulando anúncio premiado... (Aguarde 2 segundos)');
+            setTimeout(() => {
+                coins += 50;
+                localStorage.setItem('mc_coins', coins);
+                updateLobbyUI();
+                alert('🎁 +50 Moedas adicionadas à sua carteira!');
+            }, 2000);
+        }
+
+        function buyUpgrade(type) {
+            playSound('click');
+            if (type === 'speed') {
+                let cost = speedLvl * 25;
+                if (coins >= cost) { coins -= cost; speedLvl++; localStorage.setItem('mc_speed', speedLvl); }
+                else alert('Moedas insuficientes!');
+            } else if (type === 'life') {
+                let cost = lifeLvl * 50;
+                if (coins >= cost) { coins -= cost; lifeLvl++; localStorage.setItem('mc_life', lifeLvl); }
+                else alert('Moedas insuficientes!');
+            } else if (type === 'time') {
+                let cost = timeLvl * 40;
+                if (coins >= cost) { coins -= cost; timeLvl++; localStorage.setItem('mc_time', timeLvl); }
+                else alert('Moedas insuficientes!');
+            }
+            localStorage.setItem('mc_coins', coins);
+            updateLobbyUI();
+        }
+
+        let gameState = 'lobby';
+        let player = { x: 0, y: 0, w: 65, h: 45, baseSpeed: 4 };
+        let items = [];
+        let floatingTexts = [];
+        let score = 0;
+        let lives = 3;
+        let spawnTimer = 0;
+        let timeLeft = 45;
+        let timerInterval = null;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            player.y = canvas.height - 80;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function startGame() {
+            playSound('click');
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('game-hud').style.display = 'flex';
+            canvas.style.display = 'block';
+
+            score = 0;
+            lives = 2 + lifeLvl;
+            timeLeft = 40 + (timeLvl * 5);
+            player.baseSpeed = 3.5 + (speedLvl * 0.4);
+            player.x = canvas.width / 2 - player.w / 2;
+            items = [];
+            floatingTexts = [];
+
+            document.getElementById('score').innerText = score;
+            document.getElementById('lives').innerText = lives;
+            document.getElementById('timer').innerText = timeLeft;
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame(true);
+                }
+            }, 1000);
+
+            gameState = 'playing';
+            requestAnimationFrame(gameLoop);
+        }
+
+        let targetX = canvas.width / 2;
+        window.addEventListener('pointermove', (e) => {
+            if (gameState === 'playing') {
+                targetX = e.clientX - player.w / 2;
+            }
+        });
+
+        function update() {
+            if (gameState !== 'playing') return;
+
+            let dynamicSpeed = player.baseSpeed + (score * 0.05);
+            player.x += (targetX - player.x) * 0.15;
+            player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                let ft = floatingTexts[i];
+                ft.y -= 1.5;
+                ft.life--;
+                ft.alpha = ft.life / 40;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            spawnTimer++;
+            if (spawnTimer > 35) {
+                spawnTimer = 0;
+                let rand = Math.random();
+                let type = rand < 0.25 ? 'bomb' : (rand < 0.8 ? 'gold' : 'diamond');
+                items.push({
+                    x: Math.random() * (canvas.width - 30),
+                    y: -30,
+                    size: type === 'bomb' ? 26 : 22,
+                    speed: 2.5 + Math.random() * 2 + (score * 0.03),
+                    type: type
+                });
+            }
+
+            for (let i = items.length - 1; i >= 0; i--) {
+                let it = items[i];
+                it.y += it.speed;
+
+                if (
+                    it.x + it.size > player.x &&
+                    it.x < player.x + player.w &&
+                    it.y + it.size > player.y &&
+                    it.y < player.y + player.h
+                ) {
+                    if (it.type === 'bomb') {
+                        playSound('bomb');
+                        lives--;
+                        document.getElementById('lives').innerText = lives;
+                        if (lives <= 0) {
+                            endGame(false);
+                        }
+                    } else if (it.type === 'gold') {
+                        playSound('coin');
+                        score += 1;
+                    } else if (it.type === 'diamond') {
+                        playSound('diamond');
+                        score += 4;
+                        timeLeft += 2;
+                        document.getElementById('timer').innerText = timeLeft;
+                        floatingTexts.push({
+                            text: '+2s',
+                            x: player.x + player.w / 2,
+                            y: player.y - 15,
+                            alpha: 1.0,
+                            life: 40
+                        });
+                    }
+                    document.getElementById('score').innerText = score;
+                    items.splice(i, 1);
+                    continue;
+                }
+
+                if (it.y > canvas.height) {
+                    items.splice(i, 1);
+                }
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.translate(player.x, player.y);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(12, player.h + 4, 6, 0, Math.PI * 2);
+            ctx.arc(player.w - 12, player.h + 4, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(0, 5, player.w, player.h - 5, [4, 4, 10, 10]);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(12, 5); ctx.lineTo(12, player.h);
+            ctx.moveTo(player.w / 2, 5); ctx.lineTo(player.w / 2, player.h);
+            ctx.moveTo(player.w - 12, 5); ctx.lineTo(player.w - 12, player.h);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-8, 12);
+            ctx.lineTo(0, 5);
+            ctx.stroke();
+
+            ctx.restore();
+
+            for (let it of items) {
+                ctx.font = '24px sans-serif';
+                let emoji = '🪙';
+                if (it.type === 'diamond') emoji = '💎';
+                if (it.type === 'bomb') emoji = '💣';
+                ctx.fillText(emoji, it.x, it.y);
+            }
+
+            for (let ft of floatingTexts) {
+                ctx.save();
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillStyle = `rgba(56, 189, 248, ${ft.alpha})`;
+                ctx.shadowColor = '#000';
+                ctx.shadowBlur = 4;
+                ctx.fillText(ft.text, ft.x - 12, ft.y);
+                ctx.restore();
+            }
+        }
+
+        function endGame(won) {
+            gameState = 'over';
+            if (timerInterval) clearInterval(timerInterval);
+            
+            coins += score;
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('mc_best', bestScore);
+            }
+            localStorage.setItem('mc_coins', coins);
+
+            document.getElementById('go-title').innerText = won ? 'Tempo Esgotado!' : 'Fim de Jogo!';
+            document.getElementById('go-subtitle').innerText = won ? 'Você completou a partida com sucesso.' : 'Você foi atingido por uma bomba.';
+            document.getElementById('go-score').innerText = `${score} 🪙`;
+            document.getElementById('go-total').innerText = `${coins} 🪙`;
+
+            document.getElementById('game-over-screen').style.display = 'flex';
+            document.getElementById('game-hud').style.display = 'none';
+            canvas.style.display = 'none';
+        }
+
+        function reviveWithAd() {
+            playSound('click');
+            alert('📺 Simulando anúncio premiado... (Aguarde 2 segundos)');
+            setTimeout(() => {
+                lives = 1;
+                timeLeft += 15;
+                document.getElementById('lives').innerText = lives;
+                document.getElementById('timer').innerText = timeLeft;
+
+                document.getElementById('game-over-screen').style.display = 'none';
+                document.getElementById('game-hud').style.display = 'flex';
+                canvas.style.display = 'block';
+
+                gameState = 'playing';
+
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timer').innerText = timeLeft;
+                    if (timeLeft <= 0) {
+                        endGame(true);
+                    }
+                }, 1000);
+
+                requestAnimationFrame(gameLoop);
+            }, 2000);
+        }
+
+        function returnToLobby() {
+            playSound('click');
+            location.reload();
+        }
+
+        function gameLoop() {
+            update();
+            render();
+            if (gameState === 'playing') {
+                requestAnimationFrame(gameLoop);
+            }
+        }
+    </script>
+</body>
+</html>
