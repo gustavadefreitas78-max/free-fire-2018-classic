@@ -18,17 +18,19 @@ jobs:
         with:
           node-version: 18
 
-      - name: Instalar Dependências e Capacitor
+      - name: Preparar Pasta Web (www)
         run: |
-          mkdir www
+          mkdir -p www
           cp index.html www/index.html
-          npm init -y
+
+      - name: Instalar Dependências do Capacitor
+        run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
 
-      - name: Inicializar Projeto Capacitor Android
+      - name: Adicionar Plataforma Android e Sincronizar
         run: |
-          npx cap init "Super Market Catcher" "com.marketcatcher.game" --web-dir www
           npx cap add android
+          npx cap sync android
 
       - name: Configurar Ambiente Java (JDK 17)
         uses: actions/setup-java@v3
@@ -36,11 +38,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Compilar APK de Debug (Com Limpeza de Cache)
+      - name: Compilar APK com Gradle
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew clean assembleDebug --refresh-dependencies
+          ./gradlew assembleDebug
 
       - name: Enviar APK como Artefato do GitHub
         uses: actions/upload-artifact@v4
