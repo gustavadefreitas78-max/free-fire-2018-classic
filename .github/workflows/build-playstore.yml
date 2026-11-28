@@ -18,15 +18,18 @@ jobs:
         with:
           node-version: 18
 
-      - name: Preparar Arquivos Web
+      - name: Preparar Arquivos Web e Configuração
         run: |
           mkdir -p www
           cp index.html www/index.html
-          cp manifest.json www/manifest.json
-          # Cria um ícone SVG temporário caso não exista icon-512.png
-          if [ ! -f www/icon-512.png ]; then
-            convert -size 512x512 xc:#facc15 www/icon-512.png || touch www/icon-512.png
-          fi
+          
+          # Cria o capacitor.config.json com o appId obrigatório
+          echo '{
+            "appId": "com.marketcatcher.game",
+            "appName": "Super Market Catcher",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }' > capacitor.config.json
 
       - name: Instalar Dependências do Capacitor
         run: |
@@ -35,7 +38,7 @@ jobs:
 
       - name: Sincronizar Plataforma Android
         run: |
-          npx cap add android || true
+          npx cap add android
           npx cap sync android
 
       - name: Configurar Java 17
@@ -77,4 +80,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk || android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
