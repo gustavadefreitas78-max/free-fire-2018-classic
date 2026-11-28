@@ -18,10 +18,17 @@ jobs:
         with:
           node-version: 18
 
-      - name: Preparar Pasta Web (www)
+      - name: Preparar Projeto e Configuração
         run: |
           mkdir -p www
           cp index.html www/index.html
+          
+          # Cria o capacitor.config.json automaticamente com o appId correto
+          echo '{
+            "appId": "com.marketcatcher.game",
+            "appName": "Super Market Catcher",
+            "webDir": "www"
+          }' > capacitor.config.json
 
       - name: Instalar Dependências do Capacitor
         run: |
