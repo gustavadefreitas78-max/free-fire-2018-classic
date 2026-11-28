@@ -3,7 +3,8 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
+  workflow_dispatch: # <- Isso faz o botão "Run workflow" aparecer na tela!
 
 jobs:
   build:
