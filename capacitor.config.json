@@ -3,5 +3,10 @@
   "appId": "com.marketcatcher.game",
   "appName": "Super Market Catcher",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
 }
