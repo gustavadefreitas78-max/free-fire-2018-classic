@@ -36,11 +36,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Compilar APK de Debug
+      - name: Compilar APK de Debug (Com Limpeza de Cache)
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew clean assembleDebug --refresh-dependencies
 
       - name: Enviar APK como Artefato do GitHub
         uses: actions/upload-artifact@v4
