@@ -1,0 +1,80 @@
+# arquivo: .github/workflows/build-playstore.yml
+name: Build Google Play Store Bundle (AAB & APK)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do Repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Preparar Arquivos Web
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cp manifest.json www/manifest.json
+          # Cria um ícone SVG temporário caso não exista icon-512.png
+          if [ ! -f www/icon-512.png ]; then
+            convert -size 512x512 xc:#facc15 www/icon-512.png || touch www/icon-512.png
+          fi
+
+      - name: Instalar Dependências do Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@5 @capacitor/cli@5 @capacitor/android@5
+
+      - name: Sincronizar Plataforma Android
+        run: |
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Gerar Chave de Assinatura (Keystore)
+        run: |
+          cd android
+          keytool -genkeypair -v \
+            -keystore playstore.keystore \
+            -alias marketcatcher \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "MarketCatcher2024!" \
+            -keypass "MarketCatcher2024!" \
+            -dname "CN=MarketCatcher, OU=Games, O=Indie, L=SP, ST=SP, C=BR"
+
+      - name: Compilar AAB (Google Play) e APK de Release
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease \
+            -Pandroid.injected.signing.store.file=playstore.keystore \
+            -Pandroid.injected.signing.store.password=MarketCatcher2024! \
+            -Pandroid.injected.signing.key.alias=marketcatcher \
+            -Pandroid.injected.signing.key.password=MarketCatcher2024!
+
+      - name: Salvar Pacote AAB da Play Store
+        uses: actions/upload-artifact@v4
+        with:
+          name: playstore-bundle-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Salvar APK de Teste Release
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk || android/app/build/outputs/apk/release/app-release.apk
