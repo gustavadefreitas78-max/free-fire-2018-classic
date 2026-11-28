@@ -1,0 +1,37 @@
+arquivo: playstore-metadata.txt
+=== TÍTULO DO APP (máx 30 caracteres) ===
+Super Market Catcher
+
+=== DESCRIÇÃO CURTA (máx 80 caracteres) ===
+Pegue itens no carrinho, desvie das bombas e conquiste o maior recorde do mercado!
+
+=== DESCRIÇÃO COMPLETA (máx 4000 caracteres) ===
+Super Market Catcher é um jogo arcade ágil, divertido e desafiador para todas as idades!
+
+🎮 COMO JOGAR:
+- Deslize o dedo pela tela para mover o carrinho de compras.
+- Colete Moedas de Ouro (🪙) e Diamantes valiosos (💎) para aumentar sua pontuação e saldo.
+- Fuja das bombas vermelhas perigosas (💣) que destroem seu carrinho!
+- Colete Power-ups especiais:
+  • 🧲 Ímã: Puxa todos os tesouros diretamente para o seu carrinho durante alguns segundos.
+  • 🛡️ Escudo: Protege você da próxima explosão.
+
+🛒 PROGRESSÃO E LOJA:
+- Aumente a velocidade máxima do seu carrinho.
+- Desbloqueie vidas extras para sobreviver por mais tempo.
+- Ganhe tempo bônus nas partidas para bater seu recorde pessoal.
+- Resgate o Bônus Diário gratuito todos os dias!
+
+🏆 RECURSOS:
+- Física e movimentação fluida a 60 FPS.
+- Efeitos visuais vibrantes e sistema de partículas dinâmico.
+- Totalmente jogável offline (sem conexão obrigatória).
+- Suporte a Passe VIP opcional para remoção total de anúncios.
+
+Baixe agora e torne-se o maior colecionador do mercado!
+
+=== CLASSIFICAÇÃO INDICATIVA SUGERIDA ===
+Livre para todos os públicos (Sem violência gráfica, sem linguagem imprópria).
+
+=== CATEGORIA ===
+Jogos > Arcade / Casual
