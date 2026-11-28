@@ -23,7 +23,6 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           
-          # Cria o capacitor.config.json com o appId obrigatório
           echo '{
             "appId": "com.marketcatcher.game",
             "appName": "Super Market Catcher",
@@ -47,9 +46,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Gerar Chave de Assinatura (Keystore)
+      - name: Gerar Chave de Assinatura (Keystore) na Pasta Correta
         run: |
-          cd android
+          cd android/app
           keytool -genkeypair -v \
             -keystore playstore.keystore \
             -alias marketcatcher \
@@ -65,7 +64,7 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease \
-            -Pandroid.injected.signing.store.file=playstore.keystore \
+            -Pandroid.injected.signing.store.file=app/playstore.keystore \
             -Pandroid.injected.signing.store.password=MarketCatcher2024! \
             -Pandroid.injected.signing.key.alias=marketcatcher \
             -Pandroid.injected.signing.key.password=MarketCatcher2024!
